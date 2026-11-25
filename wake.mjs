@@ -33,7 +33,12 @@ const SERVICES = [
   { name: 'StockPrediction', streamlit: true, url: 'https://stocks-price-predictions.streamlit.app/', ready: 'Stock Price Prediction Dashboard', hours: [10, 21] },
 ];
 
-const WAIT_MS = 4 * 60 * 1000; // a cold start can take a minute or two
+const WAIT_MS = 4 * 60 * 1000; // a Render cold start can take a minute or two
+// Streamlit apps reinstall their packages when woken; MonteCarlo (with its GAN
+// model) has taken over 4 minutes, so they get longer before a run counts as failed.
+const STREAMLIT_WAIT_MS = 9 * 60 * 1000;
+// Streamlit shows this when a boot is slow; the page doesn't always recover on its own
+const SLOW_BOOT = /taking longer than normal/i;
 const only = (process.env.ONLY || '').toLowerCase(); // manual runs: wake one service, or "all"
 
 function istHourNow() {
@@ -60,8 +65,9 @@ async function pageHasText(page, text) {
 
 async function wakeStreamlit(page, s) {
   await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-  const deadline = Date.now() + WAIT_MS;
+  const deadline = Date.now() + STREAMLIT_WAIT_MS;
   let clicked = false;
+  let lastReload = Date.now();
   while (Date.now() < deadline) {
     if (await pageHasText(page, s.ready)) return;
     if (!clicked) {
@@ -69,8 +75,16 @@ async function wakeStreamlit(page, s) {
       if (await button.isVisible().catch(() => false)) {
         await button.click();
         clicked = true;
+        lastReload = Date.now();
         console.log(`  ${s.name} was asleep, clicked the wake button`);
       }
+    }
+    // Slow boot: reload at most once a minute so the page picks up the app once it's ready
+    const text = await page.evaluate(() => document.body?.innerText || '').catch(() => '');
+    if (SLOW_BOOT.test(text) && Date.now() - lastReload > 60_000) {
+      console.log(`  ${s.name} is still booting, reloading the page`);
+      await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 }).catch(() => {});
+      lastReload = Date.now();
     }
     await page.waitForTimeout(3000);
   }
@@ -95,7 +109,7 @@ async function wake(browser, s) {
     return true;
   } catch (err) {
     const text = await page.evaluate(() => document.body?.innerText?.slice(0, 200) || '').catch(() => '');
-    console.error(`✗ ${s.name} did not wake within ${WAIT_MS / 60000} min: ${err.message.split('\n')[0]}\n  page said: ${text.replace(/\s+/g, ' ')}`);
+    console.error(`✗ ${s.name} did not wake within ${(s.streamlit ? STREAMLIT_WAIT_MS : WAIT_MS) / 60000} min: ${err.message.split('\n')[0]}\n  page said: ${text.replace(/\s+/g, ' ')}`);
     return false;
   } finally {
     await page.close();
