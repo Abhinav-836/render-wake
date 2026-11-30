@@ -18,11 +18,18 @@ import { chromium } from 'playwright';
 
 const SERVICES = [
   // name, URL, text that appears once the real app answers, window [from, to) in IST hours
-  { name: 'ContractIQ', url: 'https://contractiq-1odn.onrender.com/health', ready: 'healthy', from: 10, to: 23 },
+  //
+  // FREE-HOURS BUDGET (changed Nov 30 2026): Render gives 750 free instance hours a month for the
+  // whole account. The windows below add up to 22 hours a day: ContractIQ 10 + CodeAtlas 4 +
+  // StockVision 2 + UniversalApiHub 2 + CollabEditor 2 + LifeRPG 2. That is at most 682 hours in a
+  // 31-day month, leaving about 68 hours for visitors who wake a service outside its window (and the
+  // voice assistant). Keep the total at 22 or less; if you widen one window, shorten another.
+  // Change the matching cron-job.org ping schedule whenever you change a window here.
+  { name: 'ContractIQ', url: 'https://contractiq-1odn.onrender.com/health', ready: 'healthy', from: 12, to: 22 },
   { name: 'CodeAtlas', url: 'https://codeatlas-yygz.onrender.com/health', ready: 'healthy', from: 19, to: 23 },
   // Short evening window: Render's free tier is 750 hours a month for the whole
   // account, and ContractIQ + CodeAtlas already use about 570 of them.
-  { name: 'StockVision', url: 'https://stockvision-pro-jbve.onrender.com/health', ready: 'healthy', from: 19, to: 23 },
+  { name: 'StockVision', url: 'https://stockvision-pro-jbve.onrender.com/health', ready: 'healthy', from: 20, to: 22 },
   // Added Nov 23 2026: short evening window (about 3 hours a day each). The account had used
   // 255 of its 750 free hours by Nov 23, so there is room; check Render billing if you widen these.
   { name: 'UniversalApiHub', url: 'https://universal-api-hub.onrender.com/health', ready: 'healthy', from: 21, to: 23 },
