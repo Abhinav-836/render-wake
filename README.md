@@ -14,17 +14,18 @@ late, and cron-job.org switches a job off after too many failed pings.
 
 | Service | Window (IST) | Hours/day | cron-job.org ping |
 |---|---|---|---|
-| ContractIQ | 12:00–22:00 | 10 | every 10 min |
-| CodeAtlas | 19:00–23:00 | 4 | every 10 min |
-| StockVision | 20:00–22:00 | 2 | every 10 min |
-| Universal API Hub | 21:00–23:00 | 2 | every 10 min |
-| Collab Editor | 21:00–23:00 | 2 | every 10 min |
-| Life RPG | 21:00–23:00 | 2 | every 10 min |
-| **Total** | | **22** | |
+| ContractIQ | 12:00–21:00 | 9 | every 10 min, 12:00–20:59 |
+| CodeAtlas | 19:00–23:00 | 4 | every 10 min, 19:00–22:59 |
+| StockVision | 20:00–22:00 | 2 | every 10 min, 20:00–21:59 |
+| Universal API Hub | 21:00–23:00 | 2 | every 10 min, 21:00–22:59 |
+| Collab Editor | 21:00–23:00 | 2 | every 10 min, 21:00–22:59 |
+| Life RPG | 21:00–23:00 | 2 | every 10 min, 21:00–22:59 |
+| **Total** | | **21** | |
 
 **Free-hours budget:** Render gives 750 free instance hours a month for the whole account.
-22 hours a day is at most 682 hours in a 31-day month, which leaves about 68 hours for
-visitors who wake a service outside its window. Keep the total at 22 or less: if you
+Each service also stays up about 15 minutes after its last ping, so 21 window hours is
+about 22 real hours a day: at most about 675 hours in a 31-day month, which leaves about
+75 hours for visitors who wake a service outside its window. Keep the total at 21 or less: if you
 widen one window, shorten another. The Streamlit apps (Monte Carlo, Stock Prediction)
 are also opened twice a day but use no Render hours.
 

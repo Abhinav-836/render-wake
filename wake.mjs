@@ -20,12 +20,14 @@ const SERVICES = [
   // name, URL, text that appears once the real app answers, window [from, to) in IST hours
   //
   // FREE-HOURS BUDGET (changed Nov 30 2026): Render gives 750 free instance hours a month for the
-  // whole account. The windows below add up to 22 hours a day: ContractIQ 10 + CodeAtlas 4 +
-  // StockVision 2 + UniversalApiHub 2 + CollabEditor 2 + LifeRPG 2. That is at most 682 hours in a
-  // 31-day month, leaving about 68 hours for visitors who wake a service outside its window (and the
-  // voice assistant). Keep the total at 22 or less; if you widen one window, shorten another.
+  // whole account. The windows below add up to 21 hours a day: ContractIQ 9 + CodeAtlas 4 +
+  // StockVision 2 + UniversalApiHub 2 + CollabEditor 2 + LifeRPG 2. Each service also stays up about
+  // 15 minutes after its last cron-job.org ping, so real use is about 22 hours a day, at most about
+  // 675 hours in a 31-day month. That leaves about 75 hours for visitors who wake a service outside
+  // its window (and the voice assistant). Keep the total at 21 or less; if you widen one, shorten another.
+  // cron-job.org pings run in the window's hours minus the last one (e.g. 12-21 -> pings 12:00-20:59).
   // Change the matching cron-job.org ping schedule whenever you change a window here.
-  { name: 'ContractIQ', url: 'https://contractiq-1odn.onrender.com/health', ready: 'healthy', from: 12, to: 22 },
+  { name: 'ContractIQ', url: 'https://contractiq-1odn.onrender.com/health', ready: 'healthy', from: 12, to: 21 },
   { name: 'CodeAtlas', url: 'https://codeatlas-yygz.onrender.com/health', ready: 'healthy', from: 19, to: 23 },
   // Short evening window: Render's free tier is 750 hours a month for the whole
   // account, and ContractIQ + CodeAtlas already use about 570 of them.
