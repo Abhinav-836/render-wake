@@ -22,7 +22,7 @@ concurrency:
 jobs:
   wake:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20   # Streamlit apps get up to 14 min to boot (see wake.mjs)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
