@@ -44,8 +44,8 @@ const SERVICES = [
 
 const WAIT_MS = 4 * 60 * 1000; // a Render cold start can take a minute or two
 // Streamlit apps reinstall their packages when woken; MonteCarlo (with its GAN
-// model) has taken over 4 minutes, so they get longer before a run counts as failed.
-const STREAMLIT_WAIT_MS = 9 * 60 * 1000;
+// model) has taken over 4 minutes, and on Dec 5 2026 over 10, so they get longer.
+const STREAMLIT_WAIT_MS = 14 * 60 * 1000;
 // Streamlit shows this when a boot is slow; the page doesn't always recover on its own
 const SLOW_BOOT = /taking longer than normal/i;
 const only = (process.env.ONLY || '').toLowerCase(); // manual runs: wake one service, or "all"
@@ -97,6 +97,9 @@ async function wakeStreamlit(page, s) {
     }
     await page.waitForTimeout(3000);
   }
+  // Once the wake button is clicked, Streamlit keeps booting on its own servers even after this
+  // page closes, so a slow boot isn't a failure: the next hourly run checks it again.
+  if (clicked) return 'booting';
   throw new Error(`"${s.ready}" never appeared`);
 }
 
@@ -105,7 +108,10 @@ async function wake(browser, s) {
   const started = Date.now();
   try {
     if (s.streamlit) {
-      await wakeStreamlit(page, s);
+      if ((await wakeStreamlit(page, s)) === 'booting') {
+        console.log(`⚠ ${s.name} is still booting after ${STREAMLIT_WAIT_MS / 60000} min (wake button was clicked); the next run checks it again`);
+        return true;
+      }
     } else {
       await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
       // Render's waking page polls the server and reloads itself when it's up
