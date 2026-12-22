@@ -37,6 +37,10 @@ const SERVICES = [
   { name: 'UniversalApiHub', url: 'https://universal-api-hub.onrender.com/health', ready: 'healthy', from: 21, to: 23 },
   { name: 'CollabEditor', url: 'https://collab-editor-qib6.onrender.com/health', ready: 'healthy', from: 21, to: 23 },
   { name: 'LifeRPG', url: 'https://life-rpg-hcr7.onrender.com/health', ready: '"ok":true', from: 21, to: 23 },
+  // Added Dec 22 2026: the Kavorin Tech site's API (contact form, admin). It runs in the kavorintech
+  // Render account, which has its own 750 hours, so it does not count towards the 21 hours above.
+  // Its own cron-job.org account pings it all day (up to 744 hours); this only wakes it if it fell asleep.
+  { name: 'Kavorin', url: 'https://kavorin-tech.onrender.com/api/v1/health/live', ready: '"status":"ok"', from: 9, to: 23 },
   // Streamlit apps: opened only at these IST hours (no Render hours used)
   { name: 'MonteCarlo', streamlit: true, url: 'https://ai-monte-carlo-simulator-pro.streamlit.app/', ready: 'AI Monte Carlo Pro', hours: [10, 21] },
   { name: 'StockPrediction', streamlit: true, url: 'https://stocks-price-predictions.streamlit.app/', ready: 'Stock Price Prediction Dashboard', hours: [10, 21] },

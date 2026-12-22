@@ -1,7 +1,7 @@
 # render-wake
 
 Wakes Abhinav's Render free-tier backends (ContractIQ, CodeAtlas, StockVision,
-Universal API Hub, Collab Editor and Life RPG)
+Universal API Hub, Collab Editor and Life RPG) and the Kavorin Tech API
 at the start of their keep-awake windows, using a headless browser.
 
 Render answers plain pings to a sleeping free service with a 503 "waking up"
@@ -21,6 +21,7 @@ late, and cron-job.org switches a job off after too many failed pings.
 | Collab Editor | 21:00–23:00 | 2 | every 10 min, 21:00–22:59 |
 | Life RPG | 21:00–23:00 | 2 | every 10 min, 21:00–22:59 |
 | **Total** | | **21** | |
+| Kavorin Tech API (separate Render account) | wake check 09:00–23:00 | 24 | every 10 min, all day (kavorintech cron-job.org account) |
 
 **Free-hours budget:** Render gives 750 free instance hours a month for the whole account.
 Each service also stays up about 15 minutes after its last ping, so 21 window hours is
