@@ -52,6 +52,11 @@ const WAIT_MS = 4 * 60 * 1000; // a Render cold start can take a minute or two
 const STREAMLIT_WAIT_MS = 14 * 60 * 1000;
 // Streamlit shows this when a boot is slow; the page doesn't always recover on its own
 const SLOW_BOOT = /taking longer than normal/i;
+// Render answers "Too Many Requests" when several sleeping services are opened at once. That page
+// never reloads itself, so on Dec 23 2026 three services sat on it for the full 4 minutes. Services
+// are now opened a few seconds apart, and a page that says this is opened again after a pause.
+const STAGGER_MS = 4_000;
+const RETRY_MS = 20_000;
 const only = (process.env.ONLY || '').toLowerCase(); // manual runs: wake one service, or "all"
 
 function istHourNow() {
@@ -107,7 +112,25 @@ async function wakeStreamlit(page, s) {
   throw new Error(`"${s.ready}" never appeared`);
 }
 
-async function wake(browser, s) {
+async function wakeRender(page, s) {
+  await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  const deadline = Date.now() + WAIT_MS;
+  while (Date.now() < deadline) {
+    if (await pageHasText(page, s.ready)) return;
+    // Render's waking page polls the server and reloads itself when it's up; the busy page doesn't
+    if (await pageHasText(page, 'Too Many Requests')) {
+      console.log(`  ${s.name}: Render says too many requests, trying again in ${RETRY_MS / 1000}s`);
+      await page.waitForTimeout(RETRY_MS);
+      await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 60_000 }).catch(() => {});
+      continue;
+    }
+    await page.waitForTimeout(2000);
+  }
+  throw new Error(`"${s.ready}" never appeared`);
+}
+
+async function wake(browser, s, delay = 0) {
+  await new Promise((resolve) => setTimeout(resolve, delay));
   const page = await browser.newPage();
   const started = Date.now();
   try {
@@ -117,12 +140,7 @@ async function wake(browser, s) {
         return true;
       }
     } else {
-      await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-      // Render's waking page polls the server and reloads itself when it's up
-      await page.waitForFunction((t) => document.body && document.body.innerText.includes(t), s.ready, {
-        timeout: WAIT_MS,
-        polling: 2000,
-      });
+      await wakeRender(page, s);
     }
     console.log(`✓ ${s.name} is awake (${Math.round((Date.now() - started) / 1000)}s)`);
     return true;
@@ -143,7 +161,7 @@ console.log(`IST hour ${hour}: waking ${targets.map((s) => s.name).join(', ') ||
 
 if (targets.length) {
   const browser = await chromium.launch();
-  const results = await Promise.all(targets.map((s) => wake(browser, s)));
+  const results = await Promise.all(targets.map((s, i) => wake(browser, s, i * STAGGER_MS)));
   await browser.close();
   if (results.includes(false)) process.exit(1); // a failed run shows red on GitHub and emails you
 }
